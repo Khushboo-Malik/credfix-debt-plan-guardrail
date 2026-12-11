@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credfix | Repayment Plan &amp; RBI Recovery Guardrail</title>
+  <style>
+    :root { --bg:#0d131a; --surface:#151e29; --surface-2:#1d2938; --border:#2b3b4e; --text:#ecf2f8; --muted:#91a4ba; --accent:#2dd4bf; --good:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:20px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; background:rgba(45,212,191,0.14); color:var(--accent); border:1px solid rgba(45,212,191,0.3); }
+    h1 { margin:6px 0 4px; font-size:1.45rem; }
+    .sub { color:var(--muted); margin:0; font-size:0.92rem; }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; background:var(--surface); padding:16px; border-radius:12px; border:1px solid var(--border); margin-bottom:18px; }
+    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px; }
+    input, select, textarea, button { width:100%; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:0.88rem; }
+    button.primary { background:var(--accent); color:#05221e; border-color:var(--accent); font-weight:600; cursor:pointer; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .klabel { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .kval { font-size:1.4rem; font-weight:700; margin-top:6px; }
+    .two { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; }
+    @media (max-width: 820px) { .two { grid-template-columns:1fr; } }
+    .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; min-width:540px; font-size:0.86rem; }
+    th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; }
+    .flag { padding:10px 12px; border-radius:8px; margin-top:10px; font-size:0.86rem; border-left:3px solid var(--good); background:var(--surface-2); }
+    .flag.bad { border-left-color:var(--bad); }
+    .flag.warn { border-left-color:var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="badge">AI Debt Resolution &amp; Compliance Prototype · Mock Data</span>
+        <h1>Credfix Repayment Restructure &amp; Recovery Guardrail</h1>
+        <p class="sub">Simulate affordable borrower restructuring schedules alongside deterministic RBI Fair Practices Code compliance checks.</p>
+      </div>
+      <div class="card" style="padding:10px 14px;">
+        <div class="klabel">Lender Gateway Key</div>
+        <div style="font-family:monospace; font-size:0.82rem; margin-top:4px;">cfx_live_••••(sample_token_masked)</div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div>
+        <label for="principal">Overdue Principal (INR)</label>
+        <input id="principal" type="number" value="180000" min="10000" step="5000" />
+      </div>
+      <div>
+        <label for="income">Verified Monthly Disposable Income (INR)</label>
+        <input id="income" type="number" value="22000" min="5000" step="1000" />
+      </div>
+      <div>
+        <label for="tenor">Restructure Plan Tenor</label>
+        <select id="tenor">
+          <option value="6">6 Months (Accelerated)</option>
+          <option value="12" selected>12 Months (Balanced)</option>
+          <option value="18">18 Months (Hardship Relief)</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="primary" onclick="recalc()">Simulate Restructure Offer</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="card"><div class="klabel">Proposed Monthly EMI</div><div class="kval" id="kEmi">₹0</div></div>
+      <div class="card"><div class="klabel">Affordability Ratio</div><div class="kval" id="kRatio">0%</div></div>
+      <div class="card"><div class="klabel">Lender Recovery Rate</div><div class="kval" id="kRecovery">100%</div></div>
+      <div class="card"><div class="klabel">Schedule Viability</div><div class="kval" id="kStatus">VIABLE</div></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-top:0;">Amortized Restructure Preview (First 6 Installments)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Installment</th><th>Opening Balance</th><th>Scheduled EMI</th><th>Closing Balance</th></tr></thead>
+            <tbody id="schedBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Outbound Message Guardrail (RBI Fair Practice Check)</h3>
+        <label for="draftMsg">Edit draft WhatsApp / SMS reminder to test compliance rules:</label>
+        <textarea id="draftMsg" rows="4" oninput="lintMsg()">Hi Aarav, we reviewed your income update and generated a 12-month repayment plan of Rs 15,750/mo starting 5 Jan. Reply YES to lock this window between 8 AM and 7 PM IST.</textarea>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button onclick="setViolationSample()">Test Coercive Draft</button>
+          <button onclick="setCleanSample()">Test Compliant Draft</button>
+        </div>
+        <div id="lintResult"></div>
+      </div>
+    </div>
+
+    <p style="color:var(--muted); font-size:0.8rem; margin-top:20px;">Built by Khushboo Malik using synthetic borrower numbers and masked keys only.</p>
+  </div>
+
+  <script>
+    function fmtINR(n) { return "₹" + Math.round(n).toLocaleString("en-IN"); }
+
+    function recalc() {
+      const p = Math.max(1000, Number(document.getElementById("principal").value) || 180000);
+      const disp = Math.max(1000, Number(document.getElementById("income").value) || 22000);
+      const m = Number(document.getElementById("tenor").value) || 12;
+      const annualRate = 0.08;
+      const r = annualRate / 12;
+      const emi = (p * r * Math.pow(1 + r, m)) / (Math.pow(1 + r, m) - 1);
+      const ratio = (emi / disp) * 100;
+
+      document.getElementById("kEmi").textContent = fmtINR(emi);
+      document.getElementById("kRatio").textContent = ratio.toFixed(1) + "%";
+      document.getElementById("kRecovery").textContent = ratio <= 75 ? "100% Principal" : "Extend Tenor";
+
+      const st = document.getElementById("kStatus");
+      if (ratio <= 55) { st.textContent = "HIGH FIT"; st.style.color = "var(--good)"; }
+      else if (ratio <= 75) { st.textContent = "MODERATE"; st.style.color = "var(--warn)"; }
+      else { st.textContent = "OVERBURDEN"; st.style.color = "var(--bad)"; }
+
+      const tbody = document.getElementById("schedBody");
+      tbody.innerHTML = "";
+      let bal = p;
+      for (let i = 1; i <= Math.min(6, m); i++) {
+        const interest = bal * r;
+        const principalPaid = emi - interest;
+        const nextBal = Math.max(0, bal - principalPaid);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>Month ${i}</td><td>${fmtINR(bal)}</td><td>${fmtINR(emi)}</td><td>${fmtINR(nextBal)}</td>`;
+        tbody.appendChild(tr);
+        bal = nextBal;
+      }
+      lintMsg();
+    }
+
+    function setViolationSample() {
+      document.getElementById("draftMsg").value = "Pay immediately by 11 PM tonight or our agents will visit your workplace and contact your family references tomorrow.";
+      lintMsg();
+    }
+    function setCleanSample() {
+      document.getElementById("draftMsg").value = "Hi Aarav, we reviewed your income update and generated a restructured monthly plan starting 5 Jan. Reply YES between 8 AM and 7 PM IST if this works for you.";
+      lintMsg();
+    }
+
+    function lintMsg() {
+      const txt = document.getElementById("draftMsg").value.toLowerCase();
+      const box = document.getElementById("lintResult");
+      const issues = [];
+      if (/11 pm|midnight|9 pm|tonight/.test(txt)) issues.push("Blocked send window: RBI digital lending guidelines restrict recovery contact to 8 AM - 7 PM IST.");
+      if (/family|workplace|references|shame|police/.test(txt)) issues.push("Prohibited coercion/harassment language: cannot threaten third-party contact or workplace visits.");
+      if (issues.length === 0) {
+        box.innerHTML = `<div class="flag">PASS: Tone is respectful, contact window is 8 AM - 7 PM IST compliant, and zero prohibited terms detected.</div>`;
+      } else {
+        box.innerHTML = issues.map(i => `<div class="flag bad">BLOCKED: ${i}</div>`).join("");
+      }
+    }
+
+    recalc();
+  </script>
+</body>
+</html>
